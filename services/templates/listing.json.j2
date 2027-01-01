@@ -28,12 +28,12 @@
     Composed here rather than written into the param file because
     scripts/update_params.py rebuilds list_price on the nightly populate run
     (02:00 UTC) and would drop a hand-edited description within a day.
-    dict(...) overrides only the description, leaving price/type alone, and
+    merge overrides only the description, leaving price/type alone, and
     copies rather than mutates — update_params.py hands the SAME dict object
     to list_price and payout_price, and payout_price is seller-facing copy
     that must not pick up the customer-facing pill. #}
 {%- set _rate = (' | usage is billed by ' ~ provider_display_name ~ ' directly at ' ~ pricing_note) if pricing_note else '' %}
-  "list_price": {{ dict(list_price, description='Free ~ BYOK' ~ _rate) | tojson }},
+  "list_price": {{ list_price | merge({"description": 'Free ~ BYOK' ~ _rate}) | tojson }},
 {%- endif %}
   "user_access_interfaces": {
     "provider_api": {
@@ -99,7 +99,7 @@
           {#- Only models that accept the OpenAI `tools` param get the
               function-calling example; others 400/500 on it (probed by
               update_params.py -> supports_tools). -#}
-          "tools": {{ (supports_tools | default(false)) | tojson }}
+          "tools": {{ (supports_tools | default(false, true)) | tojson }}
         }{% if converse_model_id %},
         {
           "formats": ["bedrock_converse", "bedrock_invoke"],

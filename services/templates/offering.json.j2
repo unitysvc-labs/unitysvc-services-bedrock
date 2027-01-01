@@ -16,8 +16,8 @@
     long-form detail + how-to + interop + pricing paragraphs. #}
 {%- set _base = description | default(display_name ~ ' — a ' ~ service_type ~ ' model served by ' ~ provider_display_name, true) %}
 {%- set _dual = ' — callable in both OpenAI and Anthropic API styles through the UnitySVC gateway.' %}
-{%- set _brief = (_base ~ _dual) if ((_base | length) + (_dual | length) < 195) else _base %}
-{%- set _ctx = ' with a ' ~ details.context_length ~ '-token context window' if details.context_length else '' %}
+{%- set _brief = (_base ~ _dual) if ((_base ~ _dual) | length < 195) else _base %}
+{%- set _ctx = ' with a ' ~ details.context_length ~ '-token context window' if details.context_length | default(none) else '' %}
 {%- set _detail = display_name ~ ' is served by ' ~ provider_display_name ~ ' over an OpenAI-compatible API' ~ _ctx ~ '. Requests are proxied through the UnitySVC gateway.' %}
 {%- set _howto = 'Reach it through the UnitySVC gateway with your own ' ~ provider_display_name ~ ' API key (the byok channel). See the code examples for both API styles.' %}
 {#- Dedicated interoperability paragraph: the dual-dialect endpoint is the
@@ -61,7 +61,7 @@
 {%- if "chat" in _caps and supports_tools | default(false) %}
   "tags": ["feature:func-call"],
 {%- endif %}
-  "details": {{ dict(details or {}, input_formats=["openai", "anthropic"], output_formats=["openai_response", "anthropic_response"]) | tojson }},
+  "details": {{ (details or {}) | merge({"input_formats": ["openai", "anthropic"], "output_formats": ["openai_response", "anthropic_response"]}) | tojson }},
 {%- if payout_price %}
   "payout_price": {{ payout_price | tojson }},
 {%- endif %}
